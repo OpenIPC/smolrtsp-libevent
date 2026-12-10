@@ -65,6 +65,12 @@ void smolrtsp_libevent_cb(struct bufferevent *bev, void *arg) {
      * matching the pre-existing behaviour where SmolRTSP_Request_parse
      * skipped over them. */
     for (;;) {
+        /* A frame that ended exactly at the end of the buffer leaves nothing
+         * behind: wait for more bytes. */
+        if (evbuffer_get_length(input) == 0) {
+            return;
+        }
+
         const CharSlice99 head = smolrtsp_evbuffer_slice(input);
         uint8_t channel_id = 0;
         U8Slice99 payload = U8Slice99_empty();
