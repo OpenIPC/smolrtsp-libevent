@@ -63,6 +63,12 @@ SmolRTSP_Writer smolrtsp_evbuffer_writer(struct evbuffer *evb) {
 CharSlice99 smolrtsp_evbuffer_slice(struct evbuffer *evb) {
     assert(evb);
 
+    /* evbuffer_pullup() returns NULL for an empty buffer, and CharSlice99_new
+     * requires a non-NULL pointer even for zero length. */
+    if (evbuffer_get_length(evb) == 0) {
+        return CharSlice99_empty();
+    }
+
     return CharSlice99_new(
         (char *)evbuffer_pullup(evb, -1), evbuffer_get_length(evb));
 }
